@@ -1,0 +1,21 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+target/
+node_modules/
+dist/
+.angular/
+
+# Env
+.env
+*.local
+
+# Logs
+*.log

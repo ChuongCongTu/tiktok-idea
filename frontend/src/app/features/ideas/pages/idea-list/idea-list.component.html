@@ -1,0 +1,140 @@
+<div class="p-8">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-800">Ý tưởng content</h1>
+          <p class="text-gray-600 mt-1">
+            Tổng cộng {{ totalElements() }} ý tưởng
+          </p>
+        </div>
+        <a
+          [routerLink]="'/ideas/new'"
+          class="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2.5 rounded-lg font-medium transition flex items-center"
+        >
+          <span class="mr-1">+</span> Ý tưởng mới
+        </a>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-xl border p-4 mb-6 flex flex-wrap gap-3">
+        <input
+          type="text"
+          placeholder="🔍 Tìm theo tiêu đề..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange($event)"
+          class="flex-1 min-w-[200px] px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
+        />
+
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="onFilterChange()"
+          class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
+        >
+          <option value="">Tất cả trạng thái</option>
+          @for (s of statusOptions; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+
+        @if (searchTerm || statusFilter) {
+          <button
+            (click)="resetFilters()"
+            class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+          >
+            Xóa lọc
+          </button>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (loading()) {
+        <div class="text-center py-12 text-gray-500">Đang tải...</div>
+      }
+
+      <!-- Empty state -->
+      @if (!loading() && ideas().length === 0) {
+        <div class="text-center py-16 bg-white rounded-xl border">
+          <div class="text-6xl mb-4">💡</div>
+          <p class="text-gray-700 font-medium">Chưa có ý tưởng nào</p>
+          <p class="text-gray-500 text-sm mt-1">
+            Bắt đầu bằng cách tạo ý tưởng đầu tiên của bạn
+          </p>
+          <a
+            [routerLink]="'/ideas/new'"
+            class="inline-block mt-4 bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded-lg"
+          >
+            + Tạo ý tưởng
+          </a>
+        </div>
+      }
+
+      <!-- Grid -->
+      @if (!loading() && ideas().length > 0) {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (idea of ideas(); track idea.id) {
+            <a
+              [routerLink]="['/ideas', idea.id]"
+              class="bg-white rounded-xl border p-5 hover:shadow-md transition cursor-pointer"
+            >
+              <div class="flex items-start justify-between mb-3 gap-2">
+                <h3 class="font-semibold text-gray-800 line-clamp-2 flex-1">
+                  {{ idea.title }}
+                </h3>
+                <app-status-badge [status]="idea.status" />
+              </div>
+
+              @if (idea.hook) {
+                <p class="text-gray-600 text-sm line-clamp-2 mb-2">
+                  {{ idea.hook }}
+                </p>
+              }
+
+              @if (idea.hashtags) {
+                <p class="text-pink-600 text-xs line-clamp-1 mb-2">
+                  {{ idea.hashtags }}
+                </p>
+              }
+
+              <p class="text-xs text-gray-400 mt-3">
+                {{ idea.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+            </a>
+          }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="flex justify-center items-center gap-2 mt-8">
+            <button
+              (click)="goToPage(currentPage() - 1)"
+              [disabled]="currentPage() === 0"
+              class="px-3 py-1.5 border rounded-lg disabled:opacity-30 hover:bg-gray-50"
+            >
+              ‹ Trước
+            </button>
+
+            @for (p of pageNumbers(); track p) {
+              <button
+                (click)="goToPage(p)"
+                [class]="
+                  p === currentPage()
+                    ? 'bg-pink-600 text-white border-pink-600'
+                    : 'bg-white hover:bg-gray-50'
+                "
+                class="px-3 py-1.5 border rounded-lg min-w-[40px]"
+              >
+                {{ p + 1 }}
+              </button>
+            }
+
+            <button
+              (click)="goToPage(currentPage() + 1)"
+              [disabled]="currentPage() >= totalPages() - 1"
+              class="px-3 py-1.5 border rounded-lg disabled:opacity-30 hover:bg-gray-50"
+            >
+              Sau ›
+            </button>
+          </div>
+        }
+      }
+    </div>

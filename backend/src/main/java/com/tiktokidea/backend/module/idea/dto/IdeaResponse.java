@@ -1,0 +1,46 @@
+package com.tiktokidea.backend.module.idea.dto;
+
+import com.tiktokidea.backend.module.idea.entity.Idea;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@AllArgsConstructor
+public class IdeaResponse {
+
+    private Long id;
+    private String title;
+    private String hook;
+    private String script;
+    private String caption;
+    private String hashtags;
+    private String notes;
+    private String status;
+    private LocalDateTime scheduledAt;
+    private LocalDateTime postedAt;
+    private String tiktokVideoUrl;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    public static IdeaResponse from(Idea idea) {
+        return IdeaResponse.builder()
+                .id(idea.getId())
+                .title(idea.getTitle())
+                .hook(idea.getHook())
+                .script(idea.getScript())
+                .caption(idea.getCaption())
+                .hashtags(idea.getHashtags())
+                .notes(idea.getNotes())
+                .status(idea.getStatus().name())
+                .scheduledAt(idea.getScheduledAt())
+                .postedAt(idea.getPostedAt())
+                .tiktokVideoUrl(idea.getTiktokVideoUrl())
+                .createdAt(idea.getCreatedAt())
+                .updatedAt(idea.getUpdatedAt())
+                .build();
+    }
+}

@@ -1,0 +1,147 @@
+<div class="p-8 max-w-4xl mx-auto">
+      <!-- Breadcrumb -->
+      <div class="flex items-center text-sm text-gray-500 mb-2">
+        <a routerLink="/ideas" class="hover:text-pink-600">Ý tưởng</a>
+        <span class="mx-2">/</span>
+        <span>Chi tiết</span>
+      </div>
+
+      @if (loading()) {
+        <div class="text-center py-12 text-gray-500">Đang tải...</div>
+      } @else if (idea()) {
+        <!-- Header -->
+        <div class="flex items-start justify-between mb-6 gap-4">
+          <div class="flex-1">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+              {{ idea()!.title }}
+            </h1>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <app-status-badge [status]="idea()!.status" />
+              <span>•</span>
+              <span>Tạo: {{ idea()!.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a
+              [routerLink]="['/ideas', idea()!.id, 'edit']"
+              class="px-4 py-2 border rounded-lg hover:bg-gray-50"
+            >
+              ✏️ Sửa
+            </a>
+            <button
+              (click)="onDelete()"
+              class="px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50"
+            >
+              🗑️ Xóa
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick status change -->
+        <div class="bg-white rounded-xl border p-4 mb-4">
+          <p class="text-sm font-medium text-gray-700 mb-2">
+            Đổi trạng thái nhanh:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            @for (s of statusOptions; track s.value) {
+              <button
+                (click)="quickChangeStatus(s.value)"
+                [disabled]="s.value === idea()!.status || changing()"
+                [class]="
+                  s.value === idea()!.status
+                    ? 'bg-pink-100 text-pink-700 border-pink-300 cursor-default'
+                    : 'bg-white hover:bg-gray-50 border-gray-300'
+                "
+                class="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-50"
+              >
+                {{ s.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Content sections -->
+        <div class="bg-white rounded-xl border divide-y">
+          @if (idea()!.hook) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Hook
+              </p>
+              <p class="text-gray-800 whitespace-pre-wrap">{{ idea()!.hook }}</p>
+            </div>
+          }
+
+          @if (idea()!.script) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Script
+              </p>
+              <p class="text-gray-800 whitespace-pre-wrap">
+                {{ idea()!.script }}
+              </p>
+            </div>
+          }
+
+          @if (idea()!.caption) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Caption
+              </p>
+              <p class="text-gray-800 whitespace-pre-wrap">
+                {{ idea()!.caption }}
+              </p>
+            </div>
+          }
+
+          @if (idea()!.hashtags) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Hashtags
+              </p>
+              <p class="text-pink-600">{{ idea()!.hashtags }}</p>
+            </div>
+          }
+
+          @if (idea()!.notes) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Ghi chú
+              </p>
+              <p class="text-gray-800 whitespace-pre-wrap">{{ idea()!.notes }}</p>
+            </div>
+          }
+
+          @if (idea()!.scheduledAt) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Lên lịch lúc
+              </p>
+              <p class="text-gray-800">
+                {{ idea()!.scheduledAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+          }
+
+          @if (idea()!.postedAt) {
+            <div class="p-5">
+              <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
+                Đã đăng lúc
+              </p>
+              <p class="text-gray-800">
+                {{ idea()!.postedAt | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+              @if (idea()!.tiktokVideoUrl) {
+                <a>
+                  [href]="idea()!.tiktokVideoUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-block mt-2 text-pink-600 hover:underline text-sm"
+                >
+                  🔗 Xem trên TikTok
+                </a>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
