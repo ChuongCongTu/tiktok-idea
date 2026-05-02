@@ -15,6 +15,7 @@ export class MainLayoutComponent {
   menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: '📊', exact: true },
     { path: '/ideas', label: 'Ý tưởng', icon: '💡' },
+    { path: '/categories', label: 'Danh mục', icon: '🏷️' },
   ];
 
   userInitial(): string {

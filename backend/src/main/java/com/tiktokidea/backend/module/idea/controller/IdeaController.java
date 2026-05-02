@@ -25,10 +25,11 @@ public class IdeaController {
             @AuthenticationPrincipal CustomUserDetails user,
             @RequestParam(required = false) IdeaStatus status,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long categoryId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.ok(
-                ideaService.search(user.getId(), status, search, page, size)
+                ideaService.search(user.getId(), status, search, categoryId, page, size)
         );
     }
 

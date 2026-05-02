@@ -1,0 +1,124 @@
+<div class="p-8 max-w-3xl mx-auto">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Danh mục</h1>
+      <p class="text-gray-600 mt-1">{{ categories().length }} danh mục</p>
+    </div>
+    @if (!showForm()) {
+      <button
+        (click)="openCreate()"
+        class="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2.5 rounded-lg font-medium transition flex items-center"
+      >
+        <span class="mr-1">+</span> Tạo danh mục
+      </button>
+    }
+  </div>
+
+  <!-- Form -->
+  @if (showForm()) {
+    <div class="bg-white rounded-xl border p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-700 mb-4">
+        {{ isEditMode() ? 'Sửa danh mục' : 'Tạo danh mục mới' }}
+      </h2>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Tên danh mục <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="VD: Ẩm thực, Du lịch..."
+              class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
+            />
+            @if (form.get('name')?.touched && form.get('name')?.invalid) {
+              <p class="text-red-500 text-sm mt-1">Tên danh mục là bắt buộc</p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Màu sắc
+            </label>
+            <div class="flex items-center gap-3">
+              <input
+                type="color"
+                formControlName="color"
+                class="h-10 w-16 border rounded-lg cursor-pointer p-0.5"
+              />
+              <span class="text-sm text-gray-500 font-mono">{{ form.value.color }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button
+            type="submit"
+            [disabled]="form.invalid || saving()"
+            class="bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white px-5 py-2 rounded-lg font-medium"
+          >
+            {{ saving() ? 'Đang lưu...' : isEditMode() ? 'Cập nhật' : 'Tạo mới' }}
+          </button>
+          <button
+            type="button"
+            (click)="cancel()"
+            class="px-5 py-2 border rounded-lg hover:bg-gray-50"
+          >
+            Hủy
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="text-center py-12 text-gray-500">Đang tải...</div>
+  }
+
+  <!-- Empty state -->
+  @if (!loading() && categories().length === 0 && !showForm()) {
+    <div class="text-center py-16 bg-white rounded-xl border">
+      <div class="text-6xl mb-4">🏷️</div>
+      <p class="text-gray-700 font-medium">Chưa có danh mục nào</p>
+      <p class="text-gray-500 text-sm mt-1">Tạo danh mục để phân loại ý tưởng của bạn</p>
+      <button
+        (click)="openCreate()"
+        class="inline-block mt-4 bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded-lg"
+      >
+        + Tạo danh mục
+      </button>
+    </div>
+  }
+
+  <!-- List -->
+  @if (!loading() && categories().length > 0) {
+    <div class="bg-white rounded-xl border divide-y">
+      @for (cat of categories(); track cat.id) {
+        <div class="flex items-center px-5 py-4 gap-4">
+          <span
+            class="w-5 h-5 rounded-full flex-shrink-0"
+            [style.background-color]="cat.color || '#9ca3af'"
+          ></span>
+          <span class="font-medium text-gray-800 flex-1">{{ cat.name }}</span>
+          <span class="text-xs text-gray-400 font-mono">{{ cat.color }}</span>
+          <div class="flex gap-2">
+            <button
+              (click)="openEdit(cat)"
+              class="px-3 py-1.5 text-sm border rounded-lg hover:bg-gray-50"
+            >
+              Sửa
+            </button>
+            <button
+              (click)="onDelete(cat)"
+              class="px-3 py-1.5 text-sm border border-red-200 text-red-600 rounded-lg hover:bg-red-50"
+            >
+              Xóa
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

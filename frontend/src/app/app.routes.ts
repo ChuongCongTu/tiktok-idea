@@ -79,6 +79,13 @@ export const routes: Routes = [
             (m) => m.IdeaFormComponent
           ),
       },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import(
+            './features/categories/pages/category-list/category-list.component'
+          ).then((m) => m.CategoryListComponent),
+      },
     ],
   },
 

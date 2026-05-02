@@ -4,11 +4,13 @@ import com.tiktokidea.backend.module.idea.entity.Idea;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Data
 @Builder
+@NoArgsConstructor
 @AllArgsConstructor
 public class IdeaResponse {
 
@@ -25,6 +27,9 @@ public class IdeaResponse {
     private String tiktokVideoUrl;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long categoryId;
+    private String categoryName;
+    private String categoryColor;
 
     public static IdeaResponse from(Idea idea) {
         return IdeaResponse.builder()
@@ -41,6 +46,9 @@ public class IdeaResponse {
                 .tiktokVideoUrl(idea.getTiktokVideoUrl())
                 .createdAt(idea.getCreatedAt())
                 .updatedAt(idea.getUpdatedAt())
+                .categoryId(idea.getCategory() != null ? idea.getCategory().getId() : null)
+                .categoryName(idea.getCategory() != null ? idea.getCategory().getName() : null)
+                .categoryColor(idea.getCategory() != null ? idea.getCategory().getColor() : null)
                 .build();
     }
 }

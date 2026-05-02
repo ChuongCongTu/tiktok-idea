@@ -12,6 +12,8 @@ import {
 import { StatusBadgeComponent } from '../../components/status-badge.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ActivatedRoute } from '@angular/router';
+import { CategoryService } from '../../../categories/services/category.service';
+import { Category } from '../../../categories/models/category.model';
 
 @Component({
   selector: 'app-idea-list',
@@ -39,15 +41,18 @@ export class IdeaListComponent implements OnInit {
   private ideaService = inject(IdeaService);
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
+  private categoryService = inject(CategoryService);
 
   ideas = signal<Idea[]>([]);
   loading = signal(false);
   currentPage = signal(0);
   totalPages = signal(0);
   totalElements = signal(0);
+  categories = signal<Category[]>([]);
 
   searchTerm = '';
   statusFilter: IdeaStatus | '' = '';
+  categoryFilter: number | '' = '';
   pageSize = 12;
 
   private searchSubject = new Subject<string>();
@@ -58,6 +63,10 @@ export class IdeaListComponent implements OnInit {
   }));
 
   ngOnInit(): void {
+    this.categoryService.list().subscribe({
+      next: (res) => this.categories.set(res.data),
+    });
+
     // Đọc query param status từ URL (vd: /ideas?status=SCHEDULED)
     this.route.queryParams.subscribe((params) => {
       if (params['status']) {
@@ -84,6 +93,7 @@ export class IdeaListComponent implements OnInit {
   resetFilters(): void {
     this.searchTerm = '';
     this.statusFilter = '';
+    this.categoryFilter = '';
     this.currentPage.set(0);
     this.loadIdeas();
   }
@@ -112,6 +122,7 @@ export class IdeaListComponent implements OnInit {
       .list({
         search: this.searchTerm || undefined,
         status: this.statusFilter || undefined,
+        categoryId: this.categoryFilter || undefined,
         page: this.currentPage(),
         size: this.pageSize,
       })

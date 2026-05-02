@@ -19,6 +19,9 @@ export interface Idea {
   tiktokVideoUrl?: string;
   createdAt: string;
   updatedAt: string;
+  categoryId?: number;
+  categoryName?: string;
+  categoryColor?: string;
 }
 
 export interface IdeaRequest {
@@ -31,11 +34,13 @@ export interface IdeaRequest {
   status?: IdeaStatus;
   scheduledAt?: string | null;
   tiktokVideoUrl?: string;
+  categoryId?: number | null;
 }
 
 export interface IdeaFilter {
   status?: IdeaStatus | '';
   search?: string;
+  categoryId?: number;
   page?: number;
   size?: number;
 }

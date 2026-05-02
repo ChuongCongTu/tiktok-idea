@@ -21,11 +21,13 @@ public interface IdeaRepository extends JpaRepository<Idea, Long> {
         WHERE i.user.id = :userId
           AND (:status IS NULL OR i.status = :status)
           AND (:search IS NULL OR LOWER(i.title) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (:categoryId IS NULL OR i.category.id = :categoryId)
     """)
     Page<Idea> search(
             @Param("userId") Long userId,
             @Param("status") IdeaStatus status,
             @Param("search") String search,
+            @Param("categoryId") Long categoryId,
             Pageable pageable
     );
 

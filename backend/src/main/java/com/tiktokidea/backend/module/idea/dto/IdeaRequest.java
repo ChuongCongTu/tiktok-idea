@@ -25,4 +25,6 @@ public class IdeaRequest {
     private LocalDateTime scheduledAt;
 
     private String tiktokVideoUrl;
+
+    private Long categoryId;
 }

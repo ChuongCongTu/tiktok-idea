@@ -22,6 +22,7 @@ export class IdeaService {
     let params = new HttpParams();
     if (filter.status) params = params.set('status', filter.status);
     if (filter.search) params = params.set('search', filter.search);
+    if (filter.categoryId) params = params.set('categoryId', filter.categoryId);
     if (filter.page !== undefined) params = params.set('page', filter.page);
     if (filter.size !== undefined) params = params.set('size', filter.size);
 

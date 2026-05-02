@@ -14,6 +14,8 @@ import {
   STATUS_LABELS,
 } from '../../models/idea.model';
 import { ToastService } from '../../../../core/services/toast.service';
+import { CategoryService } from '../../../categories/services/category.service';
+import { Category } from '../../../categories/models/category.model';
 
 @Component({
   selector: 'app-idea-form',
@@ -27,11 +29,13 @@ export class IdeaFormComponent implements OnInit {
   private router = inject(Router);
   private ideaService = inject(IdeaService);
   private toastService = inject(ToastService);
+  private categoryService = inject(CategoryService);
 
   ideaId = signal<number | null>(null);
   isEditMode = computed(() => this.ideaId() !== null);
   loading = signal(false);
   saving = signal(false);
+  categories = signal<Category[]>([]);
 
   statusOptions = (Object.keys(STATUS_LABELS) as IdeaStatus[]).map((s) => ({
     value: s,
@@ -48,9 +52,14 @@ export class IdeaFormComponent implements OnInit {
     status: ['DRAFT' as IdeaStatus],
     scheduledAt: [null as string | null],
     tiktokVideoUrl: [''],
+    categoryId: [null as number | null],
   });
 
   ngOnInit(): void {
+    this.categoryService.list().subscribe({
+      next: (res) => this.categories.set(res.data),
+    });
+
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.ideaId.set(+idParam);
@@ -73,6 +82,7 @@ export class IdeaFormComponent implements OnInit {
           status: idea.status,
           scheduledAt: this.toDateTimeLocal(idea.scheduledAt),
           tiktokVideoUrl: idea.tiktokVideoUrl || '',
+          categoryId: idea.categoryId ?? null,
         });
         this.loading.set(false);
       },
@@ -122,6 +132,7 @@ export class IdeaFormComponent implements OnInit {
       status: v.status,
       scheduledAt: v.scheduledAt ? this.toIsoString(v.scheduledAt) : null,
       tiktokVideoUrl: v.tiktokVideoUrl || undefined,
+      categoryId: v.categoryId || null,
     };
   }
 

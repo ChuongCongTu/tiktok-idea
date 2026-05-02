@@ -1,6 +1,8 @@
 package com.tiktokidea.backend.module.idea.service;
 
 import com.tiktokidea.backend.common.exception.ResourceNotFoundException;
+import com.tiktokidea.backend.module.category.entity.Category;
+import com.tiktokidea.backend.module.category.repository.CategoryRepository;
 import com.tiktokidea.backend.module.idea.dto.ChangeStatusRequest;
 import com.tiktokidea.backend.module.idea.dto.IdeaRequest;
 import com.tiktokidea.backend.module.idea.dto.IdeaResponse;
@@ -24,9 +26,11 @@ public class IdeaService {
 
     private final IdeaRepository ideaRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
 
     @Transactional
     public IdeaResponse create(Long userId, IdeaRequest request) {
+        Category category = resolveCategory(userId, request.getCategoryId());
         Idea idea = Idea.builder()
                 .user(userRepository.getReferenceById(userId))
                 .title(request.getTitle())
@@ -38,6 +42,7 @@ public class IdeaService {
                 .status(request.getStatus() != null ? request.getStatus() : IdeaStatus.DRAFT)
                 .scheduledAt(request.getScheduledAt())
                 .tiktokVideoUrl(request.getTiktokVideoUrl())
+                .category(category)
                 .build();
 
         Idea saved = ideaRepository.save(idea);
@@ -45,10 +50,10 @@ public class IdeaService {
     }
 
     public Page<IdeaResponse> search(Long userId, IdeaStatus status, String search,
-                                     int page, int size) {
+                                     Long categoryId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
-        return ideaRepository.search(userId, status, search, pageable)
+        return ideaRepository.search(userId, status, search, categoryId, pageable)
                 .map(IdeaResponse::from);
     }
 
@@ -78,6 +83,7 @@ public class IdeaService {
 
         idea.setScheduledAt(request.getScheduledAt());
         idea.setTiktokVideoUrl(request.getTiktokVideoUrl());
+        idea.setCategory(resolveCategory(userId, request.getCategoryId()));
 
         return IdeaResponse.from(idea);
     }
@@ -109,5 +115,12 @@ public class IdeaService {
         }
 
         return IdeaResponse.from(idea);
+    }
+
+    private Category resolveCategory(Long userId, Long categoryId) {
+        if (categoryId == null) return null;
+        return categoryRepository.findByIdAndUserId(categoryId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Không tìm thấy danh mục với id: " + categoryId));
     }
 }

@@ -36,7 +36,20 @@
           }
         </select>
 
-        @if (searchTerm || statusFilter) {
+        @if (categories().length > 0) {
+          <select
+            [(ngModel)]="categoryFilter"
+            (ngModelChange)="onFilterChange()"
+            class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
+          >
+            <option value="">Tất cả danh mục</option>
+            @for (cat of categories(); track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        }
+
+        @if (searchTerm || statusFilter || categoryFilter) {
           <button
             (click)="resetFilters()"
             class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
@@ -82,6 +95,18 @@
                 </h3>
                 <app-status-badge [status]="idea.status" />
               </div>
+
+              @if (idea.categoryName) {
+                <div class="mb-2">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border">
+                    <span
+                      class="w-2 h-2 rounded-full flex-shrink-0"
+                      [style.background-color]="idea.categoryColor || '#9ca3af'"
+                    ></span>
+                    {{ idea.categoryName }}
+                  </span>
+                </div>
+              }
 
               @if (idea.hook) {
                 <p class="text-gray-600 text-sm line-clamp-2 mb-2">

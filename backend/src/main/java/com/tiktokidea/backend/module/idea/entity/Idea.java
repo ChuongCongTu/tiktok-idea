@@ -1,8 +1,11 @@
 package com.tiktokidea.backend.module.idea.entity;
 
+import com.tiktokidea.backend.module.category.entity.Category;
 import com.tiktokidea.backend.module.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -25,6 +28,11 @@ public class Idea {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    private Category category;
 
     @Column(nullable = false)
     private String title;
