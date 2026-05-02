@@ -69,6 +69,30 @@ export const STATUS_LABELS: Record<IdeaStatus, string> = {
   ARCHIVED: 'Lưu trữ',
 };
 
+export type SlideStyle = 'minimal' | 'bold' | 'gradient' | 'dark-tech';
+
+export interface AIGenerateRequest {
+  scriptContent: string;
+  slideStyle: SlideStyle;
+}
+
+export interface AIGenerateResponse {
+  title: string;
+  hook: string;
+  script: string;
+  caption: string;
+  hashtags: string;
+  notes: string;
+  slideImages: string[];
+}
+
+export const SLIDE_STYLE_OPTIONS: { value: SlideStyle; label: string; desc: string }[] = [
+  { value: 'minimal',   label: 'Minimal',   desc: 'Trắng, sạch, chuyên nghiệp' },
+  { value: 'bold',      label: 'Bold',      desc: 'Đen & vàng, nổi bật' },
+  { value: 'gradient',  label: 'Gradient',  desc: 'Tím hồng, hiện đại' },
+  { value: 'dark-tech', label: 'Dark Tech', desc: 'Xanh dev, tech style' },
+];
+
 export const STATUS_COLORS: Record<IdeaStatus, string> = {
   DRAFT: 'bg-gray-100 text-gray-700 border-gray-200',
   READY: 'bg-blue-100 text-blue-700 border-blue-200',
