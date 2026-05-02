@@ -87,42 +87,50 @@
           @for (idea of ideas(); track idea.id) {
             <a
               [routerLink]="['/ideas', idea.id]"
-              class="bg-white rounded-xl border p-5 hover:shadow-md transition cursor-pointer"
+              class="bg-white rounded-xl border hover:shadow-md transition cursor-pointer overflow-hidden flex flex-col"
             >
-              <div class="flex items-start justify-between mb-3 gap-2">
-                <h3 class="font-semibold text-gray-800 line-clamp-2 flex-1">
-                  {{ idea.title }}
-                </h3>
-                <app-status-badge [status]="idea.status" />
-              </div>
-
-              @if (idea.categoryName) {
-                <div class="mb-2">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border">
-                    <span
-                      class="w-2 h-2 rounded-full flex-shrink-0"
-                      [style.background-color]="idea.categoryColor || '#9ca3af'"
-                    ></span>
-                    {{ idea.categoryName }}
-                  </span>
+              @if (idea.mediaFiles && idea.mediaFiles.length > 0 && idea.mediaFiles[0].mediaType === 'IMAGE') {
+                <div class="h-40 bg-gray-100 flex-shrink-0">
+                  <app-media-thumbnail [ideaId]="idea.id" [media]="idea.mediaFiles[0]" />
                 </div>
               }
 
-              @if (idea.hook) {
-                <p class="text-gray-600 text-sm line-clamp-2 mb-2">
-                  {{ idea.hook }}
-                </p>
-              }
+              <div class="p-5 flex flex-col flex-1">
+                <div class="flex items-start justify-between mb-3 gap-2">
+                  <h3 class="font-semibold text-gray-800 line-clamp-2 flex-1">
+                    {{ idea.title }}
+                  </h3>
+                  <app-status-badge [status]="idea.status" />
+                </div>
 
-              @if (idea.hashtags) {
-                <p class="text-pink-600 text-xs line-clamp-1 mb-2">
-                  {{ idea.hashtags }}
-                </p>
-              }
+                @if (idea.categoryName) {
+                  <div class="mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border">
+                      <span
+                        class="w-2 h-2 rounded-full flex-shrink-0"
+                        [style.background-color]="idea.categoryColor || '#9ca3af'"
+                      ></span>
+                      {{ idea.categoryName }}
+                    </span>
+                  </div>
+                }
 
-              <p class="text-xs text-gray-400 mt-3">
-                {{ idea.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-              </p>
+                @if (idea.hook) {
+                  <p class="text-gray-600 text-sm line-clamp-2 mb-2">
+                    {{ idea.hook }}
+                  </p>
+                }
+
+                @if (idea.hashtags) {
+                  <p class="text-pink-600 text-xs line-clamp-1 mb-2">
+                    {{ idea.hashtags }}
+                  </p>
+                }
+
+                <p class="text-xs text-gray-400 mt-auto pt-3">
+                  {{ idea.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                </p>
+              </div>
             </a>
           }
         </div>

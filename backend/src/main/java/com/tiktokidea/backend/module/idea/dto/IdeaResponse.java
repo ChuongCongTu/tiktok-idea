@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -30,8 +31,13 @@ public class IdeaResponse {
     private Long categoryId;
     private String categoryName;
     private String categoryColor;
+    private List<IdeaMediaResponse> mediaFiles;
 
     public static IdeaResponse from(Idea idea) {
+        return from(idea, List.of());
+    }
+
+    public static IdeaResponse from(Idea idea, List<IdeaMediaResponse> mediaFiles) {
         return IdeaResponse.builder()
                 .id(idea.getId())
                 .title(idea.getTitle())
@@ -49,6 +55,7 @@ public class IdeaResponse {
                 .categoryId(idea.getCategory() != null ? idea.getCategory().getId() : null)
                 .categoryName(idea.getCategory() != null ? idea.getCategory().getName() : null)
                 .categoryColor(idea.getCategory() != null ? idea.getCategory().getColor() : null)
+                .mediaFiles(mediaFiles)
                 .build();
     }
 }

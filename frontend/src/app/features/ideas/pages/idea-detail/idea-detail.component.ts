@@ -2,18 +2,15 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IdeaService } from '../../services/idea.service';
-import {
-  Idea,
-  IdeaStatus,
-  STATUS_LABELS,
-} from '../../models/idea.model';
 import { StatusBadgeComponent } from '../../components/status-badge.component';
+import { MediaGalleryComponent } from '../../components/media-gallery.component';
 import { ToastService } from '../../../../core/services/toast.service';
+import { Idea, IdeaMedia, IdeaStatus, STATUS_LABELS } from '../../models/idea.model';
 
 @Component({
   selector: 'app-idea-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadgeComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, MediaGalleryComponent],
   templateUrl: './idea-detail.component.html',
 })
 export class IdeaDetailComponent implements OnInit {
@@ -89,6 +86,13 @@ export class IdeaDetailComponent implements OnInit {
         this.changing.set(false);
       },
     });
+  }
+
+  onMediaChanged(updated: IdeaMedia[]): void {
+    const current = this.idea();
+    if (current) {
+      this.idea.set({ ...current, mediaFiles: updated });
+    }
   }
 
   onDelete(): void {

@@ -17,11 +17,11 @@ import java.util.Optional;
 public interface IdeaRepository extends JpaRepository<Idea, Long> {
 
     @Query("""
-        SELECT i FROM Idea i
+        SELECT i FROM Idea i LEFT JOIN i.category cat
         WHERE i.user.id = :userId
           AND (:status IS NULL OR i.status = :status)
           AND (:search IS NULL OR LOWER(i.title) LIKE LOWER(CONCAT('%', :search, '%')))
-          AND (:categoryId IS NULL OR i.category.id = :categoryId)
+          AND (:categoryId IS NULL OR cat.id = :categoryId)
     """)
     Page<Idea> search(
             @Param("userId") Long userId,

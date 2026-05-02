@@ -9,6 +9,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IdeaService } from '../../services/idea.service';
 import {
+  IdeaMedia,
   IdeaRequest,
   IdeaStatus,
   STATUS_LABELS,
@@ -16,11 +17,12 @@ import {
 import { ToastService } from '../../../../core/services/toast.service';
 import { CategoryService } from '../../../categories/services/category.service';
 import { Category } from '../../../categories/models/category.model';
+import { MediaGalleryComponent } from '../../components/media-gallery.component';
 
 @Component({
   selector: 'app-idea-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MediaGalleryComponent],
   templateUrl: './idea-form.component.html',
 })
 export class IdeaFormComponent implements OnInit {
@@ -36,6 +38,7 @@ export class IdeaFormComponent implements OnInit {
   loading = signal(false);
   saving = signal(false);
   categories = signal<Category[]>([]);
+  mediaFiles = signal<IdeaMedia[]>([]);
 
   statusOptions = (Object.keys(STATUS_LABELS) as IdeaStatus[]).map((s) => ({
     value: s,
@@ -84,6 +87,7 @@ export class IdeaFormComponent implements OnInit {
           tiktokVideoUrl: idea.tiktokVideoUrl || '',
           categoryId: idea.categoryId ?? null,
         });
+        this.mediaFiles.set(idea.mediaFiles ?? []);
         this.loading.set(false);
       },
       error: (err) => {

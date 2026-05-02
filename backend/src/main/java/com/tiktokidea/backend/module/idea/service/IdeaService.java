@@ -4,10 +4,12 @@ import com.tiktokidea.backend.common.exception.ResourceNotFoundException;
 import com.tiktokidea.backend.module.category.entity.Category;
 import com.tiktokidea.backend.module.category.repository.CategoryRepository;
 import com.tiktokidea.backend.module.idea.dto.ChangeStatusRequest;
+import com.tiktokidea.backend.module.idea.dto.IdeaMediaResponse;
 import com.tiktokidea.backend.module.idea.dto.IdeaRequest;
 import com.tiktokidea.backend.module.idea.dto.IdeaResponse;
 import com.tiktokidea.backend.module.idea.entity.Idea;
 import com.tiktokidea.backend.module.idea.entity.IdeaStatus;
+import com.tiktokidea.backend.module.idea.repository.IdeaMediaRepository;
 import com.tiktokidea.backend.module.idea.repository.IdeaRepository;
 import com.tiktokidea.backend.module.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +21,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class IdeaService {
 
     private final IdeaRepository ideaRepository;
+    private final IdeaMediaRepository ideaMediaRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
 
@@ -46,22 +52,33 @@ public class IdeaService {
                 .build();
 
         Idea saved = ideaRepository.save(idea);
-        return IdeaResponse.from(saved);
+        return IdeaResponse.from(saved, List.of());
     }
 
+    @Transactional(readOnly = true)
     public Page<IdeaResponse> search(Long userId, IdeaStatus status, String search,
                                      Long categoryId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
-        return ideaRepository.search(userId, status, search, categoryId, pageable)
-                .map(IdeaResponse::from);
+        Page<Idea> ideas = ideaRepository.search(userId, status, search, categoryId, pageable);
+
+        List<Long> ideaIds = ideas.getContent().stream().map(Idea::getId).toList();
+        Map<Long, List<IdeaMediaResponse>> mediaMap = ideaIds.isEmpty()
+                ? Map.of()
+                : ideaMediaRepository.findMetadataByIdeaIds(ideaIds).stream()
+                        .collect(Collectors.groupingBy(IdeaMediaResponse::getIdeaId));
+
+        return ideas.map(idea ->
+                IdeaResponse.from(idea, mediaMap.getOrDefault(idea.getId(), List.of())));
     }
 
+    @Transactional(readOnly = true)
     public IdeaResponse getById(Long userId, Long id) {
         Idea idea = ideaRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Không tìm thấy ý tưởng với id: " + id));
-        return IdeaResponse.from(idea);
+        List<IdeaMediaResponse> media = ideaMediaRepository.findMetadataByIdeaIdAndUserId(id, userId);
+        return IdeaResponse.from(idea, media);
     }
 
     @Transactional
@@ -85,7 +102,8 @@ public class IdeaService {
         idea.setTiktokVideoUrl(request.getTiktokVideoUrl());
         idea.setCategory(resolveCategory(userId, request.getCategoryId()));
 
-        return IdeaResponse.from(idea);
+        List<IdeaMediaResponse> media = ideaMediaRepository.findMetadataByIdeaIdAndUserId(id, userId);
+        return IdeaResponse.from(idea, media);
     }
 
     @Transactional
@@ -114,7 +132,8 @@ public class IdeaService {
             }
         }
 
-        return IdeaResponse.from(idea);
+        List<IdeaMediaResponse> media = ideaMediaRepository.findMetadataByIdeaIdAndUserId(id, userId);
+        return IdeaResponse.from(idea, media);
     }
 
     private Category resolveCategory(Long userId, Long categoryId) {

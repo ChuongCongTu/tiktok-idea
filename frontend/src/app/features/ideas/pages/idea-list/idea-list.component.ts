@@ -10,6 +10,7 @@ import {
   STATUS_LABELS,
 } from '../../models/idea.model';
 import { StatusBadgeComponent } from '../../components/status-badge.component';
+import { MediaThumbnailComponent } from '../../components/media-thumbnail.component';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ActivatedRoute } from '@angular/router';
 import { CategoryService } from '../../../categories/services/category.service';
@@ -18,7 +19,7 @@ import { Category } from '../../../categories/models/category.model';
 @Component({
   selector: 'app-idea-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, MediaThumbnailComponent],
   templateUrl: './idea-list.component.html',
   styles: [
     `

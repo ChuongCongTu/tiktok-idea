@@ -10,6 +10,7 @@ import {
   ChangeStatusRequest,
   Idea,
   IdeaFilter,
+  IdeaMedia,
   IdeaRequest,
 } from '../models/idea.model';
 
@@ -54,6 +55,28 @@ export class IdeaService {
     return this.http.patch<ApiResponse<Idea>>(
       `${this.apiUrl}/${id}/status`,
       request
+    );
+  }
+
+  uploadMedia(ideaId: number, file: File): Observable<ApiResponse<IdeaMedia>> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ApiResponse<IdeaMedia>>(
+      `${this.apiUrl}/${ideaId}/media`,
+      form
+    );
+  }
+
+  deleteMedia(ideaId: number, mediaId: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(
+      `${this.apiUrl}/${ideaId}/media/${mediaId}`
+    );
+  }
+
+  downloadMedia(ideaId: number, mediaId: number): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/${ideaId}/media/${mediaId}`,
+      { responseType: 'blob' }
     );
   }
 }

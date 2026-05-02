@@ -1,3 +1,13 @@
+export interface IdeaMedia {
+  id: number;
+  ideaId: number;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  mediaType: 'IMAGE' | 'VIDEO';
+  createdAt: string;
+}
+
 export type IdeaStatus =
   | 'DRAFT'
   | 'READY'
@@ -22,6 +32,7 @@ export interface Idea {
   categoryId?: number;
   categoryName?: string;
   categoryColor?: string;
+  mediaFiles?: IdeaMedia[];
 }
 
 export interface IdeaRequest {

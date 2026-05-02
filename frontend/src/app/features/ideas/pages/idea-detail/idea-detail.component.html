@@ -120,6 +120,14 @@
             </div>
           }
 
+          <div class="p-5">
+            <app-media-gallery
+              [ideaId]="idea()!.id"
+              [initialFiles]="idea()!.mediaFiles ?? []"
+              (mediaChanged)="onMediaChanged($event)"
+            />
+          </div>
+
           @if (idea()!.scheduledAt) {
             <div class="p-5">
               <p class="text-xs font-semibold text-gray-500 uppercase mb-2">
